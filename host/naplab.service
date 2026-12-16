@@ -1,0 +1,21 @@
+[Unit]
+Description=NapLab outbound job runner
+After=network-online.target incus.service tailscaled.service
+Wants=network-online.target tailscaled.service
+RequiresMountsFor=/srv/naplab /var/lib/incus
+ConditionPathIsMountPoint=/srv/naplab
+ConditionPathIsMountPoint=/var/lib/incus
+
+[Service]
+Type=simple
+EnvironmentFile=/etc/naplab.env
+WorkingDirectory=/opt/naplab
+ExecStartPre=/usr/bin/tailscale ip -4
+ExecStartPre=/usr/bin/restic cat config
+ExecStart=/usr/bin/node host/agent.js
+Restart=on-failure
+RestartSec=15
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
