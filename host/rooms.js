@@ -34,5 +34,9 @@ export async function execute({name,action,input}){
   await incus("delete",id(name))
   return
  }
+ if(action==="run"){
+  await inside(name,"sh","-c",'cd /home/coder/work && exec timeout 480 claude -p --allowedTools "Read,Edit,Write,Glob,Grep" -- "$1" > /home/coder/last-result.txt',"claude",input)
+  return
+ }
  throw Error("Unsupported action")
 }
