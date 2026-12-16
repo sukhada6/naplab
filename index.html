@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NapLab • Cloud computer playground</title>
+  <link rel="stylesheet" href="style.css" />
+  <header>
+    <strong>✳ NapLab</strong
+    ><a href="https://github.com/sukhada6/naplab">GitHub ↗</a>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <small>INTERACTIVE CLOUD SIMULATOR</small>
+        <h1>Let your server<br />take a <em>nap.</em></h1>
+        <p>
+          Start a workspace, fork unfinished code and skip ahead ten minutes.
+          See what survives when the computer shuts down.
+        </p>
+      </div>
+      <div class="pet">
+        <pre id="cat" aria-hidden="true"></pre>
+        <b id="phase"></b>
+      </div>
+    </section>
+    <section class="desk">
+      <div class="bar"><strong>Workspaces</strong><span id="clock"></span></div>
+      <div id="slots"></div>
+      <div class="controls">
+        <button id="advance">Skip 10 min</button
+        ><button id="reset">Reset lab</button><span id="spend"></span>
+      </div>
+    </section>
+    <section class="log">
+      <h2>Activity</h2>
+      <ol id="log" aria-live="polite"></ol>
+    </section>
+    <p class="fine">
+      Local simulation only. Prices are illustrative. No cloud resources or AI
+      calls.
+    </p>
+  </main>
+  <script type="module" src="play.js"></script>
+</html>
