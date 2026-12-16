@@ -28,7 +28,7 @@ export function enqueue(s, action, name, input, now) {
 export function claim(s,now){
  const batch=[]
  for(const job of s.jobs){
-   if(job.action==="fork" && s.rooms[job.input]?.status==="busy" && s.jobs.some(j=>j.name===job.input && j.lease))continue
+   if(job.action==="fork" && s.jobs.some(other=>other!==job && other.action==="fork" && other.input===job.input && other.lease>now))continue
    if(job.action==="run" && s.jobs.some(j=>j.action==="fork" && j.input===job.name))continue
    if(job.lease && job.lease>now)continue
    job.lease=now+900000

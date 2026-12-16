@@ -29,3 +29,16 @@ test("cost reservations reset at midnight UTC",()=>{
  assert.ok(reserve(s,86400000,1,500000))
  assert.throws(()=>reserve(s,0,NaN,0))
 })
+test("two forks cannot stop the same source at once",()=>{
+ const s=initial()
+ enqueue(s,"create","a",null,0)
+ const first=claim(s,0)[0]
+ finish(s,first.id,first.token,true,1)
+ enqueue(s,"fork","b","a",2)
+ enqueue(s,"fork","c","a",3)
+ const batch=claim(s,4)
+ assert.equal(batch.length,1)
+ assert.equal(claim(s,5).length,0)
+ finish(s,batch[0].id,batch[0].token,true,6)
+ assert.equal(claim(s,7)[0].name,"c")
+})
