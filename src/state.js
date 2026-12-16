@@ -24,3 +24,24 @@ export function enqueue(s, action, name, input, now) {
   s.jobs.push({id:crypto.randomUUID(),action,name,input})
   s.lastActive=now
 }
+
+export function claim(s,now){
+ const batch=[]
+ for(const job of s.jobs){
+   if(job.action==="fork" && s.rooms[job.input]?.status==="busy" && s.jobs.some(j=>j.name===job.input && j.lease))continue
+   if(job.action==="run" && s.jobs.some(j=>j.action==="fork" && j.input===job.name))continue
+   if(job.lease && job.lease>now)continue
+   job.lease=now+900000
+   job.token=crypto.randomUUID()
+   batch.push(job)
+ }
+ return batch
+}
+export function finish(s,id,token,ok,now){
+ const index=s.jobs.findIndex(j=>j.id===id && j.token===token && token)
+ if(index<0)throw Error("Stale delivery")
+ const [job]=s.jobs.splice(index,1)
+ if(ok && job.action==="delete")delete s.rooms[job.name]
+ else s.rooms[job.name]={status: !ok && ["create","fork"].includes(job.action)?"failed":"ready",last:job.action,ok}
+ s.lastActive=now
+}
