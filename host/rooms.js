@@ -1,0 +1,22 @@
+import {promisify} from "node:util"
+import {execFile} from "node:child_process"
+import {checkName} from "../src/state.js"
+const exec=promisify(execFile)
+export async function command(bin,...args){
+ const {stdout}=await exec(bin,args,{timeout:600000,maxBuffer:8*1024*1024})
+ return stdout.trim()
+}
+const id=name=>"nap-"+name
+export const incus=(...args)=>command("incus",...args)
+const inside=(name,...args)=>incus("exec",id(name),"--","runuser","-u","coder","--",...args)
+const git=(name,...args)=>inside(name,"git","-C","/home/coder/work",...args)
+export async function execute({name,action,input}){
+ checkName(name)
+ if(action==="create"){
+  await incus("launch","local:nap-base",id(name))
+  await inside(name,"git","clone","--no-local",process.env.REPO_URL,"/home/coder/work")
+  await git(name,"switch","-c","nap/"+name)
+  return
+ }
+ throw Error("Unsupported action")
+}
