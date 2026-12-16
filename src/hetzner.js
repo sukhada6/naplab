@@ -15,7 +15,13 @@ export function provider(env,send=fetch){
    if(server && (server.labels?.naplab!==env.LAB_ID || !server.volumes.includes(Number(env.VOLUME_ID))))throw Error("Unexpected host identity")
    return server
  }
- return {find,async wake(){
+ return {find,async sleep(id){
+   const server=await find()
+   if(!server)return
+   if(server.id!==id)throw Error("Refusing unrelated server")
+   if(server.status==="running") await api("servers/"+id+"/actions/shutdown","POST")
+   else if(server.status==="off") await api("servers/"+id,"DELETE")
+ },async wake(){
    const existing=await find()
    if(existing)return existing.id
    const {server}=await api("servers","POST",{name,labels:{naplab:env.LAB_ID},
