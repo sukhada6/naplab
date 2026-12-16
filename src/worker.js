@@ -51,3 +51,21 @@ export class Lab extends DurableObject {
   })
  }
 }
+
+export default {
+ async fetch(request,env){
+  if(request.method!=="POST" || env.LIVE!=="yes")return new Response("Disabled",{status:403})
+  const host=new URL(request.url).pathname==="/host"
+  const secret=host?env.HOST_TOKEN:env.CONTROL_TOKEN
+  if(!secret || secret.length<32 || env.HOST_TOKEN===env.CONTROL_TOKEN ||
+     request.headers.get("Authorization")!=="Bearer "+secret ||
+     (!host && (!env.EXIT_IP || request.headers.get("CF-Connecting-IP")!==env.EXIT_IP)))
+    return new Response("Forbidden",{status:403})
+  const text=await request.text()
+  if(text.length>16000)return new Response("Too large",{status:413})
+  let body
+  try{body=JSON.parse(text)}catch{return new Response("Invalid JSON",{status:400})}
+  if(!body || host!==(body.action==="host"))return new Response("Wrong role",{status:403})
+  return env.LAB.getByName("home").fetch("https://lab/orders",{method:"POST",body:text})
+ }
+}
