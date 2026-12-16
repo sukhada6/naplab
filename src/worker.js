@@ -33,7 +33,7 @@ export class Lab extends DurableObject {
       const m=s.machine
       if(!m?.id || m.id!==body.serverId)throw Error("Wrong host")
       let jobs=[]
-      if(body.done)finish(s,body.done.id,body.done.token,body.done.ok===true,now)
+      if(body.done && s.jobs.some(j=>j.id===body.done.id && j.token===body.done.token))finish(s,body.done.id,body.done.token,body.done.ok===true,now)
       if(body.backedUp===true)s.backup=now
       if(m.phase==="draining" && body.drained===true && body.backedUp===true)m.phase="stopping"
       if(["starting","online"].includes(m.phase)){
