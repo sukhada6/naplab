@@ -1,3 +1,4 @@
+import {validate} from "./config.js"
 import {DurableObject} from "cloudflare:workers"
 import {initial,enqueue,claim,finish} from "./state.js"
 import {plan} from "./controller.js"
@@ -11,6 +12,8 @@ export class Lab extends DurableObject {
    const s=await this.read()
    if(!s.machine&&!s.jobs.length)return
    await this.ctx.storage.setAlarm(Date.now()+30000)
+   if(this.env.LIVE!=="yes")return
+   validate(this.env)
    const cloud=provider(this.env)
    const action=plan(s,Date.now(),this.env)
    await this.save(s)
@@ -55,6 +58,7 @@ export class Lab extends DurableObject {
 export default {
  async fetch(request,env){
   if(request.method!=="POST" || env.LIVE!=="yes")return new Response("Disabled",{status:403})
+  try{validate(env)}catch{return new Response("Configuration incomplete",{status:503})}
   const host=new URL(request.url).pathname==="/host"
   const secret=host?env.HOST_TOKEN:env.CONTROL_TOKEN
   if(!secret || secret.length<32 || env.HOST_TOKEN===env.CONTROL_TOKEN ||
