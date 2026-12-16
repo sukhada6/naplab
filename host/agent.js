@@ -1,3 +1,4 @@
+import {backup} from "./backup.js"
 import {execute,command} from "./rooms.js"
 import {setTimeout as pause} from "node:timers/promises"
 const env=process.env
@@ -15,6 +16,14 @@ while(true){
   const done=receipts[0]
   const reply=await poll({done})
   if(done)receipts.shift()
+  if((reply.phase==="draining"||reply.backupDue) && !running.size && !receipts.length && !reply.jobs.length){
+   await backup()
+   if(reply.phase==="draining")await poll({backedUp:true,drained:true})
+   else {
+    const after=await poll({backedUp:true})
+    reply.jobs=after.jobs
+   }
+  }
   for(const job of reply.jobs){
    if(running.has(job.name))continue
    const task=execute(job).then(()=>true,()=>false).then(ok=>{
