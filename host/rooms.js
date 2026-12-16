@@ -1,3 +1,4 @@
+import {assertPushed} from "./guard.js"
 import {promisify} from "node:util"
 import {execFile} from "node:child_process"
 import {checkName} from "../src/state.js"
@@ -25,6 +26,12 @@ export async function execute({name,action,input}){
   finally{await incus("start",id(input))}
   await incus("start",id(name))
   await git(name,"switch","-c","nap/"+name)
+  return
+ }
+ if(action==="delete"){
+  await assertPushed((...args)=>git(name,...args),process.env.REPO_URL)
+  await incus("stop",id(name))
+  await incus("delete",id(name))
   return
  }
  throw Error("Unsupported action")
