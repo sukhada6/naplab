@@ -24,3 +24,7 @@ test("real Git remote protects dirty, stashed and committed work",async t=>{
  await git("stash","-u")
  await assert.rejects(assertPushed(git,remote),/Stashes/)
 })
+test("a second linked worktree blocks deletion",async()=>{
+ const values={remote:"url",status:"",worktree:"worktree /first\n\nworktree /second"}
+ await assert.rejects(assertPushed(async key=>values[key],"url"),/worktrees/)
+})
