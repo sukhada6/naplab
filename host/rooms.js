@@ -18,5 +18,14 @@ export async function execute({name,action,input}){
   await git(name,"switch","-c","nap/"+name)
   return
  }
+ if(action==="fork"){
+  checkName(input)
+  await incus("stop",id(input))
+  try{await incus("copy",id(input),id(name),"--instance-only")}
+  finally{await incus("start",id(input))}
+  await incus("start",id(name))
+  await git(name,"switch","-c","nap/"+name)
+  return
+ }
  throw Error("Unsupported action")
 }
