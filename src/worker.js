@@ -29,6 +29,20 @@ export class Lab extends DurableObject {
    const s=await this.read(), now=Date.now()
    try{
     if(body.action==="status")return Response.json({machine:s.machine,rooms:s.rooms,queued:s.jobs.length,backup:s.backup,hours:s.hours})
+    if(body.action==="host"){
+      const m=s.machine
+      if(!m?.id || m.id!==body.serverId)throw Error("Wrong host")
+      let jobs=[]
+      if(body.done)finish(s,body.done.id,body.done.token,body.done.ok===true,now)
+      if(body.backedUp===true)s.backup=now
+      if(m.phase==="draining" && body.drained===true && body.backedUp===true)m.phase="stopping"
+      if(["starting","online"].includes(m.phase)){
+        m.phase="online"
+        jobs=claim(s,now)
+      }
+      await this.save(s)
+      return Response.json({jobs,phase:m.phase,backupDue:now-s.backup>=3600000})
+    }
     enqueue(s,body.action,body.name,body.input,now)
     await this.ctx.storage.setAlarm(now+100)
     await this.save(s)
